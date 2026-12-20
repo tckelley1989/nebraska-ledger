@@ -186,7 +186,7 @@ def main():
                 (OUT / "data").mkdir(parents=True, exist_ok=True)
                 (OUT / "data" / "fix_levers.json").write_text(F["json"], encoding="utf-8")
             if transfers.available():
-                write("transfers.html", "transfers.html", title="Sent to other funds", section="transfers", T=transfers.Transfers(O).page(), ST=S)
+                write("transfers.html", "transfers.html", title="Transfers out", section="transfers", T=transfers.Transfers(O).page(), ST=S)
             write("next.html", "next.html", title="The next budget", section="next", N=O.next_page(), P=P, BS=BS, PH=PH)
             for y_ in O.years:
                 write(f"years/{y_['fy']}.html", "year.html", title=y_["fy"], section="years", Y=O.year_page(y_["fy"]))
