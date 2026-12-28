@@ -57,17 +57,44 @@ def test_report_agency_tables_match_their_statements(S):
             assert abs(total - c["approps"]) < 0.2, (session, c["name"])
 
 
-def test_session_ahead_waits_for_the_governor(S):
-    B = S.session(2027, law=dict(variance_law=-1149.7, variance_sheet=-1998.9, pending=849.2, as_of="December 4, 2026"))
+LAW = dict(variance_law=-1149.7, variance_sheet=-1998.9, pending=849.2, as_of="December 4, 2026")
+
+
+def session_2027(governor):
+    """The 2027 session as it stands before the Governor's proposal (current law only), or with the 2025 proposal
+    standing in for it, whatever stages the bundle has reached."""
+    S = stages.Stages()
+    for name in ("rows", "agencies"):
+        rows = getattr(S, name)
+        ahead = [r for r in rows if r["session"] == "2027" and r["stage"] == "current_law"]
+        if governor:
+            ahead += [{**r, "session": "2027", "fiscal_year": r["fiscal_year"].replace("2028-29", "2030-31").replace("2026-27", "2028-29")}
+                      for r in rows if r["session"] == "2025" and r["stage"] == "governor" and r["fiscal_year"] in ("FY2026-27", "FY2028-29")]
+        setattr(S, name, [r for r in rows if r["session"] != "2027"] + ahead)
+    return S.session(2027, law=LAW)
+
+
+def test_session_ahead_waits_for_the_governor():
+    B = session_2027(governor=False)
     assert B["cols"] == [] and B["stmt"] is None and B["agencies"] is None
     assert [b["name"] for b in B["bars"]] == ["Current law", "With pending requests"]
     assert B["upcoming"][0] == "Governor's proposal" and B["governor_due"] == "January 15, 2027"
     assert stages.front(B) is None and stages.updates(B) == []
 
 
-def test_pages():
+def test_session_ahead_shows_the_governor():
+    B = session_2027(governor=True)
+    assert [c["stage"] for c in B["cols"]] == ["governor"] and B["stmt"]
+    assert [b["name"] for b in B["bars"]] == ["Current law", "With pending requests", "Governor's proposal"]
+    assert B["governor_due"] is None and "Governor's proposal" not in B["upcoming"]
+    assert stages.front(B).startswith("The Governor's proposal puts it") and len(stages.updates(B)) == 1
+
+
+def test_pages(S):
     nxt = (SITE / "next.html").read_text(encoding="utf-8")
-    assert 'id="stages"' in nxt and "The 2027 budget" in nxt and "January 15, 2027" in nxt
+    assert 'id="stages"' in nxt and "The 2027 budget" in nxt
+    due = S.session(2027)["governor_due"]          # None once the proposal is in the bundle
+    assert (f"proposal is due {due}" in nxt) == bool(due)
     t = (SITE / "test" / "budget-2025.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex' in t and "$261.9M" in t
     assert "test/budget-2025" not in (SITE / "index.html").read_text(encoding="utf-8")
