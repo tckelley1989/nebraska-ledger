@@ -1,35 +1,56 @@
 # The Nebraska Ledger
 
-Nebraska's school money, property taxes and local economy for all 93 counties and 244 school systems,
-built from public data. The Ledger has three sections: the **Atlas** (maps and profiles), **Findings**, and **Nebraska Ledger Monthly** (the newsletter, from March 2027).
-It is version 2 of the Nebraska County Atlas. A personal project by Tyler Kelley, not a product of the Nebraska Department of Education.
+An independent, fact-based site on Nebraska's state budget, the Legislature and local property taxes, built from
+public data. A personal project by Tyler Kelley. It is not a product of the Nebraska Department of Education and
+draws on nothing from that job.
 
-**Status:** under construction. The site carries a draft banner and tells search engines not to index it until launch (target February 15, 2027).
+Live at https://thenebraskaledger.com/ (GitHub Pages from this repo). Until launch the site carries a draft banner and
+tells search engines not to index it. Link-preview crawlers are allowed so shared links show their card.
+
+## What's on the site
+
+Navigation is four sections and one tool.
+
+| Section | Pages | What it covers |
+|---|---|---|
+| Budget | `index.html`, `budget.html`, `next.html`, `moved.html`, `years/` | The General Fund ledger statement, this budget line by line, the 2027 budget stage by stage with past budgets since 2015, how the budget got here, and every year since 1997 |
+| Revenue | `revenue.html` | Receipts against the forecast and every revenue bill's effect |
+| Spending | `spending.html`, `transfers.html`, `spending/` | Appropriations by department and transfers out to other funds |
+| The Legislature | `session.html` | Bills with General Fund effects and the session calendar |
+| Local | `local.html`, `local/map.html`, `property-tax.html`, `counties/`, `schools/`, `county/`, `system/` | Property taxes, state credits counted both ways, every taxing system on one map, and a page for each county and school system |
+| Balance the Budget | `fix.html` | The reader's own budget, from the same figures |
+
+Findings, the school aid explainer, About and Methods are in the footer.
 
 ## How it fits together
 
 | Piece | Where | What it does |
 |---|---|---|
-| Data pipeline | `nebraska-economy` (private) | Pulls sources, keeps raw files, builds DuckDB and the measures, audits them |
-| Measures bundle | `data/` here | Pushed by the pipeline after each passing build |
-| State budget files | `data/bundle/state_*.csv` | The General Fund status, monthly receipts and appropriations behind the front page and Spending (`scripts/atlas/ledger.py`). Without them the front page falls back to Findings |
-| Indicator registry | `registry/indicators.csv` | Every label, unit, source, bin edge, legend and ramp. Edit in Excel |
-| Crosswalks | `registry/crosswalk_*.csv` | Display names, NDE names, counties, tiers |
-| Design tokens | `design/tokens.css` | Rusted Modern colors and type. The only place colors are defined |
-| Templates | `templates/` | One per page type |
-| Tests | `tests/` | Must pass before anything publishes |
+| Data pipeline | `nebraska-economy` (private) | Pulls each source, keeps the raw files, builds and audits the data, and pushes the bundle here after each passing run |
+| Bundle | `data/bundle/` | The pipeline's output files and their `manifest.json`. Never edited by hand |
+| Registry | `registry/` | Indicator labels and sources, crosswalks, glossary terms, the Latest feed (`updates.csv`) and corrections |
+| Build | `scripts/build.py`, `scripts/atlas/` | Renders every page from the bundle with Jinja into `_site/` |
+| Templates and styles | `templates/`, `design/tokens.css` | One template per page type. Colors and type tokens live only in `tokens.css` |
+| Methods | `methods/spec.md` | How each measure is computed. The Methods page is built from it |
+| Tests | `tests/` | Must pass before a pull request merges and before every deploy |
 
-## Color rules
+## Design rules
 
-- Rust and slate mean down and up since the base year, on change measures only.
-- Tan to dark brown means how much. Darker is more.
-- Charcoal is for text, dark bands and buttons.
-- Every map uses exactly one ramp and always shows its legend; every change number carries a + or − sign.
+- Terracotta means a shortfall in the data and nothing else. Kickers are slate, links are ink.
+- Every figure shows an "as of" date, and every chart and table names its source.
+- Fact-based copy with plain verbs. No em dashes and no colons in prose.
+- Every change is checked at 390px wide as well as desktop.
+
+The full rules are in the `nebraska-ledger-design` skill.
 
 ## Build locally
 
 ```
-pip install jinja2 pytest numpy markdown
+pip install -r requirements.txt
 python -m pytest -q tests
 python scripts/build.py   # writes _site/
 ```
+
+## Licenses
+
+Code is MIT (`LICENSE`). Text, charts and data are CC BY 4.0 (`LICENSE-CONTENT.md`).
