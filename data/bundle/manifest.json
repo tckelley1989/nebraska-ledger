@@ -1,7 +1,7 @@
 {
-  "built_utc": "2026-12-23T23:27:24+00:00",
+  "built_utc": "2026-12-28T23:40:48+00:00",
   "source_repo": "nebraska-economy",
-  "source_commit": "3cb3f6bbcb775648804be746846c50c83cc858ec",
+  "source_commit": "bb4fad8a770b6aabc55c417d0226ae2ec6d1bd78",
   "files": {
     "bill_actions.csv": {
       "bytes": 663135,
@@ -61,7 +61,7 @@
     },
     "geo_local.js": {
       "bytes": 530843,
-      "sha256": "676ff8ffeede72d8a4ebc1ce9bad8f0baffc538cf3693b8e5b852e2dc4185a6d"
+      "sha256": "d5aba672fa54f43e3013b36e72b0ad300501141ffbdab7fb71ed2c8e4e7d4149"
     },
     "geo_sd.js": {
       "bytes": 1182138,
