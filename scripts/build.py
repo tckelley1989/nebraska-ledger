@@ -44,7 +44,7 @@ def main():
     a = Atlas()
     if OUT.exists():
         shutil.rmtree(OUT)
-    for d in ("assets", "system", "county", "schools", "counties", "dive/system", "dive/county", "spending", "years"):
+    for d in ("assets", "system", "county", "schools", "counties", "spending", "years"):
         (OUT / d).mkdir(parents=True)
     shutil.copy(ROOT / "design" / "tokens.css", OUT / "assets" / "tokens.css")
     shutil.copy(ROOT / "templates" / "site.css", OUT / "assets" / "site.css")
@@ -237,7 +237,6 @@ def main():
             (OUT / "assets" / fn).write_text(body, encoding="utf-8")
         (OUT / "assets" / f"dive-values-{lvl}.js").write_text(dive.shared_values(a, lvl), encoding="utf-8")
         (OUT / "assets" / f"geo-{lvl}.js").write_text(maps.geo_js(a, lvl), encoding="utf-8")
-    redirect = env.get_template("redirect.html")
     for lvl in ("system", "county"):
         sect = maps.section(lvl)
         ix = maps.index(a, lvl)
@@ -254,11 +253,7 @@ def main():
                 front = dict(ctx, front=True, **(statewide.build(a) if lvl == "system" else {}))
                 write(f"{sect}.html", "measure.html", title="School systems" if lvl == "system" else "Counties", section=sect,
                       description=ctx["plain"][:300], **front)
-            if r["format"] != "category":  # the old Deeper dive address
-                (OUT / "dive" / lvl / f"{r['key']}.html").write_text(
-                    redirect.render(target=f"../../{sect}/{r['key']}.html", title=r["label"]), encoding="utf-8")
     write("how.html", "how.html", title="How school money and property taxes work", section="how", **landing.build(a))
-    (OUT / "dive" / "index.html").write_text(redirect.render(target="../how.html", title="How it works"), encoding="utf-8")
 
     files = about.downloads(OUT)
     shutil.copy(ROOT / "data" / "bundle" / "manifest.json", OUT / "data" / "manifest.json")

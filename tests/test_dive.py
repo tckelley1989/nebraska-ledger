@@ -58,17 +58,13 @@ def test_pages_load_only_the_shared_data_they_draw():
         assert '"fx"' not in t and '"px"' not in t, p.name
 
 
-def test_a_page_for_every_measure_and_old_addresses_redirect(atlas):
+def test_a_page_for_every_measure(atlas):
+    """Every measure with a page has one, and the old Deeper dive addresses are gone: the site was never indexed,
+    so nothing outside links to them."""
     from atlas.maps import has_page
     for r in atlas.registry:
         assert mpage(r["level"], r["key"]).exists() == has_page(r), r["key"]
-        old = SITE / "dive" / r["level"] / f"{r['key']}.html"
-        assert old.exists() == (r["format"] != "category"), r["key"]
-        if old.exists():
-            t = old.read_text(encoding="utf-8")
-            target = re.search(r'location\.replace\("([^"]+)" \+ location\.search \+ location\.hash\)', t).group(1)
-            assert (old.parent / target).resolve() == mpage(r["level"], r["key"]).resolve(), r["key"]
-    assert "../how.html" in (SITE / "dive" / "index.html").read_text(encoding="utf-8")
+    assert not (SITE / "dive").exists()
 
 
 def test_formula_lines_add_to_the_certified_total_for_every_system():

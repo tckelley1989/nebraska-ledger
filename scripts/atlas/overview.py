@@ -234,17 +234,7 @@ class Overview:
                            "laws": [[fys.index(f), n, t] for f, n, t in LAWS if f in fys]}, separators=(",", ":"))
 
     def front(self):
-        cur, nxt = self.year(CUR), self.year("FY2028-29")
-        return {"heads": [
-            {"k": "This budget · ends June 30, 2027", "v": m1(abs(cur["variance_law"])), "sub": ("short of" if cur["variance_law"] < 0 else "above") + " the 3% minimum reserve under current law",
-             "more": (m1(abs(cur["variance_sheet"])) + " short if pending agency requests of " + m1(cur["pending_run"]) + " are funded") if cur["pending_run"] else "",
-             "link": "Full breakdown", "href": "budget.html", "dark": False},
-            {"k": "Next budget · FY2027-28 and FY2028-29", "v": m1(abs(nxt["variance_law"])), "sub": ("short of" if nxt["variance_law"] < 0 else "above") + " the reserve under current law, Fiscal Office estimate",
-             "more": (m1(abs(nxt["variance_sheet"])) + " short if pending agency requests of " + m1(nxt["pending_run"]) + " are funded") if nxt["pending_run"] else "",
-             "link": "The current forecasts", "href": "next.html", "dark": False},
-            {"k": "The Legislature · 110th, first session", "v": "Jan. 6, 2027", "sub": "convenes with both budgets in front of it",
-             "more": "", "link": "Bills and key dates", "href": "session.html", "dark": True}],
-            "as_of": self.led.as_of_text(), "chart": self.chart_json(), "reserve": self.reserve_note()}
+        return {"as_of": self.led.as_of_text(), "chart": self.chart_json(), "reserve": self.reserve_note()}
 
     def reserve_note(self):
         """What 'short of the reserve' means, and whether the Cash Reserve could cover each gap."""
