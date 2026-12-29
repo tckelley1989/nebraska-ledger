@@ -16,7 +16,7 @@ import json
 import hashlib
 import re
 from atlas import statement, updates, art, local, local_map  # noqa: E402
-from atlas import county_detail, profile_detail, statewide, pages, maps, facts, findings, about, dive, landing, ledger, session, story, overview, revenue, transfers, fix, stages  # noqa: E402
+from atlas import county_detail, profile_detail, statewide, pages, maps, facts, findings, about, dive, landing, ledger, session, story, overview, revenue, transfers, fix, stages, schooldive  # noqa: E402
 from atlas.data import Atlas  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +55,7 @@ def main():
     shutil.copy(ROOT / "templates" / "export.js", OUT / "assets" / "export.js")
     shutil.copy(ROOT / "templates" / "fix.js", OUT / "assets" / "fix.js")
     shutil.copy(ROOT / "templates" / "local-map.js", OUT / "assets" / "local-map.js")
+    shutil.copy(ROOT / "templates" / "schooldive.js", OUT / "assets" / "schooldive.js")
 
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["html"]),
                       trim_blocks=True, lstrip_blocks=True)
@@ -89,7 +90,7 @@ def main():
         state_tiles.append({"short": r["short"], "value": state["d"].get(r["key"]) or "", "tone": pages.tone(r, v) if v is not None else
                             ("up" if (state["d"].get(r["key"]) or "").startswith("+") else "down" if (state["d"].get(r["key"]) or "").startswith("\u2212") else ""),
                             "pos": None, "tier": "", "state": "", "rank": r["period"], "median": None, "cat_note": ""})
-    write("findings.html", "findings.html", title="Findings", section="findings", f=f, findings=fl, synthesis=synth,
+    write("findings.html", "findings.html", title="Findings", section="findings", dive=schooldive.available(), f=f, findings=fl, synthesis=synth,
           hero_lead=hero_lead, state_tiles=state_tiles)
 
     # The front page is the state's ledger; the Spending section sits under it. Until the pipeline's bundle
@@ -169,6 +170,10 @@ def main():
                 FAQ["credit_share"], FAQ["credits"], FAQ["credit_year"] = f"{100 * r['credits'] / r['total']:.1f}%", f"${r['credits'] / 1e6:,.1f} million", LO.last
                 write("local.html", "local.html", title="Local property taxes", section="local",
                       description="What Nebraska's local governments levy in property taxes and how much the state's credits pay, by type of government and county, since 2015.", LP=local.Local().page(), ST=S)
+                if schooldive.available():
+                    write("school-spending.html", "schooldive.html", title="School spending since 2014, district by district",
+                          section="local", description="How each Nebraska school system changed what it spends per student since 2014-15, and why, beside the 15 systems most like it.",
+                          D=schooldive.Dive({c: r["display_name"] for c, r in a.systems_xw.items()}).page())
                 LM = local_map.build(a, maps)
                 (OUT / "local").mkdir(parents=True, exist_ok=True)
                 (OUT / "assets" / "local-map-data.js").write_text(LM["js"], encoding="utf-8")
@@ -259,7 +264,7 @@ def main():
     shutil.copy(ROOT / "data" / "bundle" / "manifest.json", OUT / "data" / "manifest.json")
     write("about.html", "about.html", title="About", section="about", corrections=about.corrections(), FAQ=FAQ)
     write("methods.html", "methods.html", title="Methods and data", section="about", glossary=about.glossary(a), terms=about.terms(),
-          methods=about.methods_html(), files=files, sources=about.sources(a), commit=a.manifest["source_commit"])
+          methods=about.methods_html(), school_methods=schooldive.methods_html() if schooldive.available() else None, files=files, sources=about.sources(a), commit=a.manifest["source_commit"])
     (OUT / "assets" / "search-index.js").write_text(
         "window.LEDGER_SEARCH=" + json.dumps(about.search_index(a), ensure_ascii=False, separators=(",", ":")) + ";", encoding="utf-8")
 

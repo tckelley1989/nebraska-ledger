@@ -58,6 +58,11 @@
 <p>These rules apply to every measure. A measure that needs an exception has it written here and in the registry before the build uses it.</p>
 {{ methods|safe }}
 </section>
+{% if school_methods %}<section class="block methods" id="school-spending">
+<h2 class="sect">School spending since 2014</h2>
+<p>The methods note for <a href="{{ root }}school-spending.html">school spending, district by district</a>.</p>
+{{ school_methods }}
+</section>{% endif %}
 
 <section class="block" id="downloads">
 <h2 class="sect">Downloads</h2>
