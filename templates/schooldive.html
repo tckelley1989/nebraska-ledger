@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block hero %}
+<section class="hero"><div class="wrap">
+<p class="crumb"><a href="{{ root }}index.html">Budget</a> · <a href="{{ root }}local.html">Local</a> · School spending</p>
+<h1 class="wide">School spending since {{ D.first[:4] }}, district by district</h1>
+<p class="herolead">How each of Nebraska's {{ D.n }} school systems changed what it spends per student, and why, set beside the systems most like it.</p>
+<p class="lm-cta"><a href="#lookup">Look up a school system</a></p>
+</div></section>
+{% endblock %}
+{% block main %}
+<div class="essay">
+{% for s in D.secs %}<section class="block" id="{{ s.id }}">
+<h2 class="sect">{{ s.title }}</h2>
+<p>{{ s.lead }}</p>
+{% if s.desk %}<figure class="efig"><div class="w-desk">{{ s.desk }}</div><div class="w-phone">{{ s.phone }}</div></figure>{% endif %}
+{% if s.table %}<div class="scroll"><table class="data">
+<thead><tr>{% for h in s.table.head %}<th{% if not loop.first %} class="num"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in s.table.rows %}<tr>{% for c in r %}<td{% if not loop.first %} class="num"{% endif %}>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+<p class="note">{{ s.note }}</p>
+</section>
+{% endfor %}
+<section class="block" id="lookup">
+<h2 class="sect">Look up a school system</h2>
+<p>Pick a system to see its spending per student against its 15 peers, where its money went in {{ D.last }}, and how much of its change came from enrollment.</p>
+<label class="sd-pick"><span class="label">School system</span>
+<input id="sd-q" type="search" list="sd-list" placeholder="Type a name" autocomplete="off"></label>
+<datalist id="sd-list"></datalist>
+<div id="sd-out" aria-live="polite"></div>
+<p class="note">Peer range is the middle half of the 15 peers each year. 2024-25 dollars by consumer prices. Peers are set on fall 2019 values and never use spending. <a href="{{ root }}data/school_dive.csv" download>Every system, every year</a></p>
+</section>
+<p class="note">Built from public data under a methods note written before any result was computed. <a href="{{ root }}methods.html#school-spending">Read the methods</a>. What this spending bought in results comes in a later release.</p>
+</div>
+<script>window.SD={{ D.lookup }};</script>
+<script src="{{ root }}assets/schooldive.js{{ ASSET }}" defer></script>
+{% endblock %}
